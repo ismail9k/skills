@@ -1,6 +1,6 @@
 # Superpowers Issues
 
-Three workflow skills sit on top of Superpowers' brainstorming. Every brainstorm ends one of two ways: build it now, or track it first as an intent issue. A tracked issue carries its intent through spec, plan, and pull request without being re-derived at each step, and the finished work links back to close it — in GitHub, Jira, or whichever tracker you configured. A separate setup skill establishes shared agent instructions, [`fetch-issues`](#fetch-issues) lists what's open, [`implement-issues`](#implement-issues) has agents build a batch of issues into reviewed pull requests, [`review-prs`](#review-prs) reviews pull requests with suggested changes, [`answer-pr-reviews`](#answer-pr-reviews) answers those reviews, and [`anti-koshary`](#anti-koshary) audits the codebase you end up with. They ship as [two plugins](#install): `superpowers-issues` for everything built around an issue, and `repo-kit` for `setup-agent-md` and `anti-koshary`, which work on any repo.
+Three workflow skills sit on top of Superpowers' brainstorming. Every brainstorm ends one of two ways: build it now, or track it first as an intent issue. A tracked issue carries its intent through spec, plan, and pull request without being re-derived at each step, and the finished work links back to close it — in GitHub, Jira, or whichever tracker you configured. A separate setup skill establishes shared agent instructions, [`fetch-issues`](#fetch-issues) lists what's open, [`implement-issues`](#implement-issues) has agents build a batch of issues into reviewed pull requests, [`review-prs`](#review-prs) reviews pull requests with suggested changes, [`answer-pr-reviews`](#answer-pr-reviews) answers those reviews, [`anti-koshary`](#anti-koshary) audits the codebase you end up with, and [`apply-insights`](#apply-insights) applies your Claude Code Insights report: rules in your global CLAUDE.md, plus the skills, hooks and headless scripts it suggests. They ship as [two plugins](#install): `superpowers-issues` for everything built around an issue, and `repo-kit` for `setup-agent-md`, `anti-koshary` and `apply-insights`, which work on any repo.
 
 The problem this solves: brainstorming happens in chat, gets summarized into an issue, and then the implementation planning starts from a blank page — re-asking questions the issue already answered, and producing artifacts with no link back to where the idea came from. These skills make one issue the reference point every later artifact traces back to.
 
@@ -165,6 +165,15 @@ which secret-scan hits are false positives.
 If the repo has no tests, it says so and refuses to call anything "safe" — "it still
 builds" proves the imports resolve, not that behavior survived.
 
+## `apply-insights`
+
+Also independent of the pipeline. Run `/insights` in Claude Code, then this skill. It does two things:
+
+- **Rules.** It turns the recurring frictions and your working style into 10–20 one-line rules in a marked block of your global `~/.claude/CLAUDE.md`. Each run replaces only that block, keeping the rules the new report still supports and dropping the rest. Rules that fit only one repo are listed for you, not written.
+- **Suggested features.** It takes each custom skill, hook and headless command from the report's "Features to Try" and rewrites it to use your repo's real commands and branches. It skips anything an installed skill already covers, tests a hook before installing it, and never adds `--dangerously-skip-permissions`. Each one is installed only after you say yes to it.
+
+It ends with the diffs, plus what was installed, skipped and dropped.
+
 ## Intent vs. spec
 
 The intent issue and Superpowers' `spec.md` sit at different altitudes, and have
@@ -223,6 +232,7 @@ What to install depends on which skills you use. Every skill assumes `git`.
 | `review-prs` | Superpowers and `gh`; subagents optional — without them it reviews inline |
 | `answer-pr-reviews` | Superpowers and `gh` |
 | `anti-koshary` | Nothing required; optional audit tools make its dependency scan complete |
+| `apply-insights` | Claude Code and a recent `/insights` report; `jq` for most suggested hooks |
 
 ### Node.js — for the Skills CLI
 
@@ -287,7 +297,7 @@ repository. Skill names stay the same in both.
 | Plugin | Skills |
 | --- | --- |
 | `superpowers-issues` | `setup-issue-tracker`, `setup-delivery`, `brainstorm-to-issue`, `superpowers-issue-bridge`, `fetch-issues`, `implement-issues`, `review-prs`, `answer-pr-reviews` |
-| `repo-kit` | `setup-agent-md`, `anti-koshary` — each works on any repo with nothing else installed |
+| `repo-kit` | `setup-agent-md`, `anti-koshary`, `apply-insights` — each works on any repo with nothing else installed |
 
 ### Claude Code — plugins
 
@@ -315,7 +325,7 @@ want to work on and pass the checkout's absolute path:
 claude --plugin-dir /absolute/path/to/skills
 ```
 
-That loads all ten skills for the session as one plugin named after the
+That loads all eleven skills for the session as one plugin named after the
 directory (`/skills:anti-koshary`). Run `/reload-plugins` after each edit. See
 the [Claude Code plugin guide](https://code.claude.com/docs/en/plugins).
 
