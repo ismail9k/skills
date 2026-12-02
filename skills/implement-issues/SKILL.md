@@ -55,7 +55,7 @@ Use your platform's equivalents.
 - A GitHub repository and `gh`, with `gh auth status` passing — pull requests
   and their reviews live there, wherever the issues live.
 - When the Review agent uses Codex: the Codex CLI, logged in, with
-  `review-prs` installed for Codex.
+  `review-prs` and Superpowers' `requesting-code-review` installed for Codex.
 
 ## Settings
 
@@ -70,18 +70,17 @@ the saved ones; its shape is `assets/delivery.md`.
   | --- | --- | --- | --- |
   | Build mode, answering `writing-plans`' execution question | one agent, with `executing-plans` | per task, with `subagent-driven-development` | per task, with `subagent-driven-development` |
   | Fix rounds per task review | — | 2 | 5 |
-  | `review-prs` code pass | off | off | on |
-  | Your full checks after the review fixes | CI is the evidence; run them only when the pull request has no CI | yes | yes |
-  | `finishing-a-development-branch`'s own suite run | skipped when HEAD hasn't moved since Stage 5 | skipped when HEAD hasn't moved since Stage 5 | runs |
   | CI fix attempts | 1 | 2 | 3 |
   | Plan revision rounds | 1 | 2 | 3 |
 
-  At every effort, Superpowers' whole-branch review runs at the end of the
-  build, you run the full checks before the first push, and nothing merges.
+  Everything else is the same at every effort: Superpowers' whole-branch
+  review ends the build, you run the full checks before the first push, the
+  pull request gets one `review-prs` review, CI is the proof after the review
+  fixes, and nothing merges.
 
 - **Plan approval** — on or off; off when the file doesn't say.
 
-- **Models**, one per agent. Six agents work on an issue, and each sets the
+- **Models**, one per agent. Five agents work on an issue, and each sets the
   model of one or more seats:
 
   | Agent | Seats | Dispatched by |
@@ -91,7 +90,6 @@ the saved ones; its shape is `assets/delivery.md`.
   | Implementers | implementer, escalation | Superpowers, inside the build lead |
   | Task reviewers | task-reviewer, re-reviewer, final-reviewer | Superpowers, inside the build lead |
   | Review agent | pr-reviewer | you |
-  | PR code reviewer | pr-code-reviewer | `review-prs`, inside the review agent |
 
   Your session is the dispatcher; it has no setting.
 
@@ -110,7 +108,6 @@ the saved ones; its shape is `assets/delivery.md`.
   | Implementers | cheap | standard | strong |
   | Task reviewers | standard | standard | strong |
   | Review agent | standard | standard | strong |
-  | PR code reviewer | standard | strong | strong |
 
   **Precedence.** For each seat, the first of these that names it wins:
 
@@ -124,8 +121,8 @@ the saved ones; its shape is `assets/delivery.md`.
   a provider from one and a model from another. A value with no `codex:`
   prefix runs on the provider of whoever dispatches that agent — your session
   for the Planner, Build lead and Review agent; the build lead's provider for
-  Implementers and Task reviewers; the review agent's for the PR code
-  reviewer. A tier resolves in that provider's Tiers column.
+  Implementers and Task reviewers. A tier resolves in that provider's Tiers
+  column.
 
   **Escalation.** Fix rounds 4–5 exist because an implementer got stuck.
   When the Implementers value came from a run override, the Agents row or
@@ -136,12 +133,15 @@ the saved ones; its shape is `assets/delivery.md`.
   `subagent-driven-development`'s own rule.
 
   **Codex as a reviewer.** Only the Review agent may name `codex:`. Codex
-  reads and reports; it never writes, and you post its review (Stage 7). The
-  PR code reviewer runs inside the review, so it follows the Review agent's
-  provider. Any other agent that names `codex:` stops the run in Stage 2:
-  Codex is for reviews only. A model the parent's provider doesn't accept
-  stops the run too — a Claude model on the PR code reviewer under a Codex
-  review agent, for example.
+  reads and reports; it never writes, and you post its review (Stage 7). Any
+  other agent that names `codex:` stops the run in Stage 2:
+  Codex is for reviews only. A model its provider doesn't accept stops the
+  run too.
+
+  **Removed agent.** A file saved before December 2026 may still have a
+  `PR code reviewer` row or a `pr-code-reviewer` seat. The review is one pass
+  now and runs on the Review agent's model. Say once that the row is ignored,
+  offer to delete it, and carry on.
 
   **Fallback.** A seat nothing above names falls back:
 
@@ -150,7 +150,6 @@ the saved ones; its shape is `assets/delivery.md`.
   | planner, build-lead, pr-reviewer | session model |
   | implementer | asked in Stage 2 |
   | spec-check, task-reviewer, re-reviewer, escalation, final-reviewer | that skill's own rule |
-  | pr-code-reviewer | that skill's own rule |
 
 ## Stage 1 — Build the queue
 
@@ -185,13 +184,11 @@ build), dependency — then the waiting and skipped lists.
 Ask before dispatching anything.
 
 1. **Settings.** Print the effort and where it came from, plan approval, and
-   the preset, if there is one. Then print one table of the six agents: each
+   the preset, if there is one. Then print one table of the five agents: each
    one's provider, model, and source — run, Seats, Agents, Preset, or
    fallback. List under an agent any of its seats that resolved differently.
-   Mark Implementers "not used at this effort" at `low`, Task reviewers
-   "final review only" at `low`, and PR code reviewer "not used at this
-   effort" below `high`, rather than
-   leaving them out.
+   At `low`, mark Implementers "not used at this effort" and Task reviewers
+   "final review only" rather than leaving them out.
 
    Check every resolved model against what its provider accepts right now —
    for your platform, its dispatch's model options or spawn allowlist. One it
@@ -201,13 +198,11 @@ Ask before dispatching anything.
 
    **When the Review agent resolves to `codex:`,** check Codex before
    dispatching anything: `codex --version` succeeds; `codex login status`
-   exits 0; `review-prs` is installed for Codex — in the repository's
-   `.agents/skills/`, in `~/.agents/skills/`, or in `$CODEX_HOME/skills/`
-   (default `~/.codex/skills/`); at high effort, when the code pass runs,
-   Superpowers' `requesting-code-review` is installed for Codex the same way
-   and Codex's multi-agent feature is on (`codex features`), so the code pass
-   can run on its own model; and each distinct Codex model the review
-   resolves to answers, with exit 0:
+   exits 0; `review-prs` and Superpowers' `requesting-code-review` are both
+   installed for Codex — in the repository's `.agents/skills/`, in
+   `~/.agents/skills/`, in `$CODEX_HOME/skills/` (default `~/.codex/skills/`),
+   or through an enabled plugin in `codex plugin list`; and the Codex model
+   the review resolves to answers, with exit 0:
 
    ```bash
    codex exec --ephemeral -s read-only -m "<model>" "Reply with the single word OK."
@@ -224,7 +219,7 @@ Ask before dispatching anything.
    models. With no `docs/agents/delivery.md`, say once that the optional
    `setup-delivery` skill saves these settings ahead of time, then ask the
    preset first —
-   `budget`, `balanced`, `max`, or "set each agent", which asks all six
+   `budget`, `balanced`, `max`, or "set each agent", which asks all five
    agents in one question. With a file that leaves the implementer unset,
    ask for it as before; that answer
    sets the implementer seat, not the Implementers agent, and doesn't
@@ -240,8 +235,8 @@ Ask before dispatching anything.
    **Overrides in words.** A run override from the request maps to agents by
    this vocabulary only: "plans" → Planner; "builds" or "executes" →
    Implementers; "leads the build" → Build lead; "reviews tasks" → Task
-   reviewers; "reviews" or "reviews the PR" → Review agent; "reviews the
-   code" → PR code reviewer. Print the agents table with "run" as the
+   reviewers; "reviews", "reviews the PR" or "reviews the code" → Review
+   agent. Print the agents table with "run" as the
    source of each overridden row; the run starts only after the user confirms
    the printed table.
 
@@ -308,8 +303,9 @@ When a planner reports:
 ## Stage 4 — Build
 
 For each issue to **build**, reuse its worktree when it is clean, or create
-one from the pushed branch. Fill in `assets/build-brief.md` and dispatch it as
-a background agent on the build-lead seat. Sequential: one issue at a time.
+one from the pushed branch. Fill in `assets/build-brief.md`, with the
+repository's visibility from `gh repo view --json visibility`, and dispatch it
+as a background agent on the build-lead seat. Sequential: one issue at a time.
 Parallel: up to N at once, starting the next as each one ends. Keep each build
 lead's identity; Stages 5 and 8 may message it.
 
@@ -333,8 +329,7 @@ When a build lead reports:
 
 Land each verified branch through `finishing-a-development-branch`. Its menu
 is already answered — push and create a pull request, as a draft — so don't
-wait on it. Below high effort, Stage 5's check run is its Step 1 when HEAD
-hasn't moved since.
+wait on it. Stage 5's check run is its Step 1 when HEAD hasn't moved since.
 
 - **Title:** Conventional Commit form ending with the issue's reference, for
   example `feat: confirm waitlist emails (#42)`.
@@ -358,13 +353,9 @@ Keep each worktree after its pull request opens — review fixes happen there.
 ## Stage 7 — Review the pull request
 
 Dispatch a new agent on the pr-reviewer seat — never the planner or the
-build lead — to run `review-prs #<number>` on `<owner/repo>`, telling it:
-
-- the user's go-ahead for this run covers posting the review;
-- below high effort, the code pass is off, because the build's whole-branch
-  review already covered the code;
-- at high effort, the code pass's model: the PR code reviewer's resolved
-  model, which comes first in `review-prs`' own order.
+build lead — to run `review-prs #<number>` on `<owner/repo>`, telling it that
+the user's go-ahead for this run covers posting the review, and to run the
+reviewer it dispatches on this same model.
 
 It posts its findings as comments on the pull request and reports the
 review's URL. A review changes nothing locally, so it can run while other
@@ -381,9 +372,8 @@ Codex CLI instead of dispatching an agent:
    `issue.md` with the linked intent issue's body, read with the tracker's
    Reading method — left out when the pull request links none. In the
    worktree, run `git fetch origin <base> pull/<number>/head`.
-2. Fill in `assets/review-brief.md` as `brief.md` in that directory, with
-   the code pass off below high effort and the PR code reviewer's resolved
-   Codex model. Run, in the background:
+2. Fill in `assets/review-brief.md` as `brief.md` in that directory. Run, in
+   the background:
 
    ```bash
    codex exec -C "<worktree>" -m "<Review agent's resolved Codex model>" -s read-only --json \
@@ -404,7 +394,7 @@ include them. Everything after the review is the same as for any review
 agent.
 
 No review posted: leave the pull request a draft and record why. A review
-with no findings: go to Stage 8, step 3.
+with no findings: go to Stage 8, step 2.
 
 ## Stage 8 — Answer the review and mark it ready
 
@@ -413,20 +403,22 @@ with no findings: go to Stage 8, step 3.
    `answer-pr-reviews #<number>` on `<owner/repo>` in that worktree, telling
    it the user's go-ahead for this run covers pushing the fixes and replying
    to each comment.
-2. At medium and high effort, verify the pushed head with
-   `verification-before-completion`, running Stage 5's checks yourself. If
-   one fails, send the build lead the failures once, then check again. At low
-   effort, CI is the evidence for the review fixes; run Stage 5's checks only
-   when the pull request has no CI.
-3. Wait for the pull request's CI checks on the pushed head —
-   `gh pr checks <number> --watch`. When it reports no checks, there is
-   nothing to wait for. Passing locally is not passing CI: a check can fail
-   only there, on a different runtime, a missing variable, or a step the
-   project's local commands skip. When one fails, send the build lead the
-   failing check's name and log (`gh run view <run-id> --log-failed`), asking
-   it to fix, commit, and push this branch — never force. Then run step 2
-   again and wait for CI again, up to the effort's CI fix attempts.
-4. Mark the pull request ready — `gh pr ready <number>` — once the checks
+2. Wait for the pull request's CI checks on the pushed head —
+   `gh pr checks <number> --watch`. They are the proof for the review fixes.
+   Passing locally is not passing CI: a check can fail only there, on a
+   different runtime, a missing variable, or a step the project's local
+   commands skip. When one fails, send the build lead the failing check's
+   name and log (`gh run view <run-id> --log-failed`), asking it to fix,
+   commit, and push this branch — never force. Then wait for CI again, up to
+   the effort's CI fix attempts.
+3. **When CI didn't run** — the pull request has no checks, or a run failed
+   without running a step, as a billing block does — it proves nothing and
+   isn't a failed attempt. Verify the head with
+   `verification-before-completion` instead, running Stage 5's checks
+   yourself unless they already passed on this commit. If one fails, send the
+   build lead the failures once, then check again. Say in the report that CI
+   didn't run.
+4. Mark the pull request ready — `gh pr ready <number>` — once those checks
    pass and every review comment has a reply. It stays a draft, and you
    record why, when the checks still fail or a finding that holds was left
    unfixed.
@@ -483,4 +475,4 @@ the user the tracker's Close-by-hand step to run once it merges.
   it is the only place the user sees the choices an agent made for them.
 - Don't have the planner or the build lead review their own pull request.
 - Don't mark a pull request ready while a review comment is unanswered or
-  the checks fail on the pushed head — locally or in CI.
+  the checks fail on the pushed head — in CI, or locally when CI didn't run.

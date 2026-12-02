@@ -103,21 +103,22 @@ These skills work in Claude Code, Codex, and other agents; `implement-issues` ne
 
 ### `setup-delivery`
 
-Optional. Saves `implement-issues`' settings once per repo in `docs/agents/delivery.md`, so its runs stop asking: the default effort, plan approval, a preset or a model for each agent, the models behind each tier, and whether Codex reviews. If the Review agent uses Codex, it checks Codex right away — installed, logged in, `review-prs` available — so a broken setup shows here rather than mid-run. It shows the diff before writing and only writes what you settled. Skip it and `implement-issues` asks for the same things on each run, and offers to save your answers.
+Optional. Saves `implement-issues`' settings once per repo in `docs/agents/delivery.md`, so its runs stop asking: the default effort, plan approval, a preset or a model for each agent, the models behind each tier, and whether Codex reviews. If the Review agent uses Codex, it checks Codex right away — installed, logged in, the review skills available — so a broken setup shows here rather than mid-run. It shows the diff before writing and only writes what you settled. Skip it and `implement-issues` asks for the same things on each run, and offers to save your answers.
 
 ### `implement-issues`
 
-Builds a batch of open issues, one pull request each. Start it with an effort level — `/implement-issues low`, `medium`, or `high` — which sets how much review and checking each issue gets:
+Builds a batch of open issues, one pull request each. Start it with an effort level — `/implement-issues low`, `medium`, or `high` — which sets how each issue is built and how often it retries:
 
 | | low | medium | high |
 | --- | --- | --- | --- |
 | Build | one agent runs the whole plan, then one whole-branch review | a fresh agent per task, reviewed after each, up to 2 fix rounds | the same, up to 5 fix rounds |
-| Review on the pull request | intent check | intent check | intent check and a second full code review |
-| Checks after the review fixes | CI | local and CI | local and CI, plus one more run before the PR opens |
+| Retries for failing CI, and for plan changes you ask for | 1 | 2 | 3 |
+
+Everything else is the same at every level: the dispatcher runs the full checks before the first push, the pull request gets one review against its issue, and CI is the proof after the review fixes. The checks run locally instead when CI didn't run.
 
 It gets the queue from `fetch-issues`, then settles its settings: the effort, whether you approve plans first, and which model does each job — a cheap one for implementation and a strong one for review, say, chosen from the models your agent actually offers. It saves your answers to `docs/agents/delivery.md`, after showing you the change, so the next run asks only for what's missing. Then it asks whether to build the issues one at a time or several in parallel.
 
-Models are set per agent — six of them work on an issue: the **Planner**, the **Build lead**, the **Implementers**, the **Task reviewers**, the **Review agent**, and the **PR code reviewer** inside the review. Pick one preset to set them all — `budget` (strong plans, cheap implementers), `balanced`, or `max` — then override any agent you like, or say it up front: "the strong model plans, the cheap one builds". The run prints the six agents with their models and starts only once you confirm.
+Models are set per agent — five of them work on an issue: the **Planner**, the **Build lead**, the **Implementers**, the **Task reviewers**, and the **Review agent**. Pick one preset to set them all — `budget` (strong plans, cheap implementers), `balanced`, or `max` — then override any agent you like, or say it up front: "the strong model plans, the cheap one builds". The run prints the five agents with their models and starts only once you confirm.
 
 The Review agent can also run on Codex, on the same machine, so a different model family reviews what Claude built: set it to `codex:` and a tier or a Codex model. Codex runs read-only — it reads the pull request and returns its review, and the dispatcher posts it.
 
@@ -125,11 +126,11 @@ Each issue gets its own worktree and branch (`feat/42-…`) and two agents. A pl
 
 With plan approval on, each issue stops after its spec and plan and opens a draft plan pull request. Comment on its lines and the next run revises them; add the `plan-approved` label and the next run builds on the same branch, turning that pull request into the built one. The dispatcher re-runs the checks itself, then opens a draft pull request with `Closes #42` — or `Relates to #42`, naming what's left, when the work is partial — and the agent's decisions listed in the body. Steps nothing in the repository can do, like provisioning a service or checking a page by hand, are listed as follow-ups and don't make the work partial. At the end it asks whether each partial pull request fully resolves its issue anyway, and switches it to `Closes #42`, or your tracker's own closing syntax, if you say yes. If your tracker has nothing a pull request can write to close an issue, it tells you which issues to close by hand once their pull requests merge.
 
-Next, a separate agent runs `review-prs` on the draft and leaves its findings as comments. The build lead answers them with `answer-pr-reviews`: it fixes what holds, pushes back on what doesn't, pushes the fixes, and replies in each thread. The dispatcher re-runs the checks with `verification-before-completion` at medium and high effort, waits for the pull request's CI on the pushed head — sending a failing check's log back to the build lead, up to the effort's number of attempts — and marks the pull request ready. A pull request stays a draft when the checks fail, locally or in CI, or a finding couldn't be fixed. It never merges.
+Next, a separate agent runs `review-prs` on the draft and leaves its findings as comments. The build lead answers them with `answer-pr-reviews`: it fixes what holds, pushes back on what doesn't, pushes the fixes, and replies in each thread. The dispatcher waits for the pull request's CI on the pushed head — sending a failing check's log back to the build lead, up to the effort's number of attempts — and marks the pull request ready. When CI didn't run, it runs the checks itself. A pull request stays a draft when the checks fail, locally or in CI, or a finding couldn't be fixed. It never merges.
 
 ### `review-prs`
 
-Reviews one pull request, a list, or all open ones, and leaves the findings as inline comments — with a GitHub suggested change wherever the fix is concrete, so the author applies it with one click. Each pull request gets two passes: does it do what its linked intent issue asks, and is the code right? `implement-issues` skips the second below high effort, since its build already ended with a whole-branch code review. Findings are checked against the code before they're posted, and the review is always a comment — approval stays with you.
+Reviews one pull request, a list, or all open ones, and leaves the findings as inline comments — with a GitHub suggested change wherever the fix is concrete, so the author applies it with one click. It's a thin layer over Superpowers' `requesting-code-review`: the reviewer gets the linked issue as its requirements, so one pass covers both whether the change does what was asked and whether the code is right. Findings are checked against the code before they're posted, and the review is always a comment — approval stays with you.
 
 ### `answer-pr-reviews`
 
@@ -231,7 +232,7 @@ What to install depends on which skills you use. Every skill assumes `git`.
 | `brainstorm-to-issue` | `to-issues`; it is only the old name |
 | `superpowers-issue-bridge` | Superpowers; `gh` for a GitHub tracker |
 | `fetch-issues` | `gh` for a GitHub tracker, or your tracker's own tool |
-| `implement-issues` | Superpowers, `gh`, an agent with subagents, and the `fetch-issues`, `superpowers-issue-bridge`, `review-prs`, and `answer-pr-reviews` skills installed alongside it; the Codex CLI, logged in and with `review-prs` installed for Codex, when the Review agent uses Codex |
+| `implement-issues` | Superpowers, `gh`, an agent with subagents, and the `fetch-issues`, `superpowers-issue-bridge`, `review-prs`, and `answer-pr-reviews` skills installed alongside it; the Codex CLI, logged in and with `review-prs` and Superpowers installed for Codex, when the Review agent uses Codex |
 | `review-prs` | Superpowers and `gh`; subagents optional — without them it reviews inline |
 | `answer-pr-reviews` | Superpowers and `gh` |
 | `anti-koshary` | Nothing required; optional audit tools make its dependency scan complete |
