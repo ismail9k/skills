@@ -33,6 +33,7 @@
       "skills": [
         "./skills/setup-issue-tracker",
         "./skills/setup-delivery",
+        "./skills/to-issues",
         "./skills/brainstorm-to-issue",
         "./skills/superpowers-issue-bridge",
         "./skills/fetch-issues",

@@ -19,7 +19,7 @@ accumulating their configuration inline.
    `superpowers-issue-bridge` defines this step.
 2. **Build now:** continue with the usual development workflow — spec, plan,
    code, and pull request. No intent issue is involved.
-3. **Track first:** `brainstorm-to-issue` files an intent issue in the tracker
+3. **Track first:** `to-issues` files an intent issue in the tracker
    recorded in `docs/agents/issue-tracker.md`, with any decisions already made
    under Constraints. The session ends there.
 4. To build a tracked issue, reference it (for example, "implement #42").

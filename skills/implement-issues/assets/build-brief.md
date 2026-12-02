@@ -7,6 +7,7 @@ Worktree: <absolute worktree path> — work only here
 Branch: <branch>, based on <base or dependency branch> — commit here; never push
 Issue <reference>: <title>
 <issue url or path>
+Repository visibility: <public, private, or unknown>
 Spec: <path, or "none — small change">
 Plan: <path>
 Effort: <low, medium, or high>
@@ -33,7 +34,15 @@ Models — each is a model, or "the skill's own rule":
      Selection. Its fix-round cap is 2 at medium effort and its own 5 at high;
      at the cap, its breaker applies. If you can't dispatch subagents here,
      use `executing-plans` instead and say so in your report.
-3. **Stop before `finishing-a-development-branch`.** The dispatcher verifies
+3. **Keep the docs true.** Correct any existing doc your change makes wrong,
+   in the same branch. Don't write new docs the plan doesn't ask for. When
+   `docs/decisions.md` exists and has no entry linking this issue, add one,
+   in that file's format, for each product, business or technical decision
+   under the issue's Constraints. Those are the user's decisions; yours go in
+   your report. Give only a reason the issue states, else "Not recorded".
+   Unless the repository is private, leave out anything internal: costs,
+   margins, revenue, customers, suppliers, unreleased plans.
+4. **Stop before `finishing-a-development-branch`.** The dispatcher verifies
    your branch, pushes it, and opens a draft pull request. Another agent
    reviews it, and you will then be asked to answer that review with
    `answer-pr-reviews`, and to fix any CI check that fails.

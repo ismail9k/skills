@@ -1,6 +1,6 @@
 # Delivery settings
 
-<!-- Read by: implement-issues, review-prs. Written by: setup-delivery, or implement-issues when the user saves a run's settings -->
+<!-- Read by: implement-issues. Written by: setup-delivery, or implement-issues when the user saves a run's settings -->
 
 ## Effort
 <low, medium, or high — used when a run is started without one>
@@ -23,7 +23,6 @@ for Review agent only — `codex:` followed by a tier or a Codex model name.
 | Implementers | <value> | implementer, escalation |
 | Task reviewers | <value> | task-reviewer, re-reviewer, final-reviewer |
 | Review agent | <value> | pr-reviewer |
-| PR code reviewer | <value> | pr-code-reviewer |
 
 ## Tiers
 What each tier means on each platform this repository is built with. Add a
@@ -53,4 +52,3 @@ A seat left out follows the default in implement-issues.
 | escalation | <value> | Fix rounds 4–5 after an implementer got stuck (high effort) |
 | final-reviewer | <value> | The whole-branch review at the end of the build |
 | pr-reviewer | <value> | Runs review-prs on the pull request |
-| pr-code-reviewer | <value> | The code pass inside review-prs (high effort) |

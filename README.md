@@ -16,7 +16,7 @@ Superpowers brainstorming
         │
         ├── build now ───▶ spec ──▶ plan ──▶ code ──▶ PR
         │
-        └── track first ─▶ brainstorm-to-issue ──▶ intent issue #N
+        └── track first ─▶ to-issues ───────────▶ intent issue #N
                                                          │  later: "implement #N" yourself,
                                                          │  or implement-issues for a batch
                                                          ▼
@@ -66,9 +66,9 @@ marking a draft ready. It never creates instruction files or mutates a
 remote tracker during configuration, and re-running it with the same values is
 a no-op.
 
-### `brainstorm-to-issue`
+### `to-issues`
 
-The track-first ending of a brainstorm. It turns the conversation into an intent issue in your configured tracker, using a fixed five-section template:
+The track-first ending of a brainstorm. It turns the conversation into intent issues in your configured tracker — one per separate outcome, never one per implementation task — using a fixed five-section template:
 
 | Section | What goes in it |
 | --- | --- |
@@ -78,7 +78,9 @@ The track-first ending of a brainstorm. It turns the conversation into an intent
 | Constraints | Hard limits already stated — compliance, security, scope, deadlines — plus every decision you explicitly made. Whoever builds the issue treats this as binding. |
 | Open questions | Genuinely unresolved things, left unresolved |
 
-It captures **intent**, not a spec. Approaches that were only considered, edge cases, and undecided design are spec work, done when the issue is built. Sections with no real content get "None identified" rather than invented filler, and the draft is always shown for confirmation before anything is created. Once the issue exists, the session ends — no spec, no plan, no code.
+It captures **intent**, not a spec. Approaches that were only considered, edge cases, and undecided design are spec work, done when the issue is built. Sections with no real content get "None identified" rather than invented filler, and every draft is shown for one confirmation before anything is created. An issue names another only when that one must be built first, since `implement-issues` waits on any issue it mentions. If the repo has a `docs/decisions.md`, your decisions are added there too, linked to their issue. Once the issues exist, the session ends — no spec, no plan, no code.
+
+It was called `brainstorm-to-issue` until December 2026. That name still works as a small alias that hands over to `to-issues`, so install both if your instructions use the old one.
 
 ### `superpowers-issue-bridge`
 
@@ -101,21 +103,22 @@ These skills work in Claude Code, Codex, and other agents; `implement-issues` ne
 
 ### `setup-delivery`
 
-Optional. Saves `implement-issues`' settings once per repo in `docs/agents/delivery.md`, so its runs stop asking: the default effort, plan approval, a preset or a model for each agent, the models behind each tier, and whether Codex reviews. If the Review agent uses Codex, it checks Codex right away — installed, logged in, `review-prs` available — so a broken setup shows here rather than mid-run. It shows the diff before writing and only writes what you settled. Skip it and `implement-issues` asks for the same things on each run, and offers to save your answers.
+Optional. Saves `implement-issues`' settings once per repo in `docs/agents/delivery.md`, so its runs stop asking: the default effort, plan approval, a preset or a model for each agent, the models behind each tier, and whether Codex reviews. If the Review agent uses Codex, it checks Codex right away — installed, logged in, the review skills available — so a broken setup shows here rather than mid-run. It shows the diff before writing and only writes what you settled. Skip it and `implement-issues` asks for the same things on each run, and offers to save your answers.
 
 ### `implement-issues`
 
-Builds a batch of open issues, one pull request each. Start it with an effort level — `/implement-issues low`, `medium`, or `high` — which sets how much review and checking each issue gets:
+Builds a batch of open issues, one pull request each. Start it with an effort level — `/implement-issues low`, `medium`, or `high` — which sets how each issue is built and how often it retries:
 
 | | low | medium | high |
 | --- | --- | --- | --- |
 | Build | one agent runs the whole plan, then one whole-branch review | a fresh agent per task, reviewed after each, up to 2 fix rounds | the same, up to 5 fix rounds |
-| Review on the pull request | intent check | intent check | intent check and a second full code review |
-| Checks after the review fixes | CI | local and CI | local and CI, plus one more run before the PR opens |
+| Retries for failing CI, and for plan changes you ask for | 1 | 2 | 3 |
+
+Everything else is the same at every level: the dispatcher runs the full checks before the first push, the pull request gets one review against its issue, and CI is the proof after the review fixes. The checks run locally instead when CI didn't run.
 
 It gets the queue from `fetch-issues`, then settles its settings: the effort, whether you approve plans first, and which model does each job — a cheap one for implementation and a strong one for review, say, chosen from the models your agent actually offers. It saves your answers to `docs/agents/delivery.md`, after showing you the change, so the next run asks only for what's missing. Then it asks whether to build the issues one at a time or several in parallel.
 
-Models are set per agent — six of them work on an issue: the **Planner**, the **Build lead**, the **Implementers**, the **Task reviewers**, the **Review agent**, and the **PR code reviewer** inside the review. Pick one preset to set them all — `budget` (strong plans, cheap implementers), `balanced`, or `max` — then override any agent you like, or say it up front: "the strong model plans, the cheap one builds". The run prints the six agents with their models and starts only once you confirm.
+Models are set per agent — five of them work on an issue: the **Planner**, the **Build lead**, the **Implementers**, the **Task reviewers**, and the **Review agent**. Pick one preset to set them all — `budget` (strong plans, cheap implementers), `balanced`, or `max` — then override any agent you like, or say it up front: "the strong model plans, the cheap one builds". The run prints the five agents with their models and starts only once you confirm.
 
 The Review agent can also run on Codex, on the same machine, so a different model family reviews what Claude built: set it to `codex:` and a tier or a Codex model. Codex runs read-only — it reads the pull request and returns its review, and the dispatcher posts it.
 
@@ -123,11 +126,11 @@ Each issue gets its own worktree and branch (`feat/42-…`) and two agents. A pl
 
 With plan approval on, each issue stops after its spec and plan and opens a draft plan pull request. Comment on its lines and the next run revises them; add the `plan-approved` label and the next run builds on the same branch, turning that pull request into the built one. The dispatcher re-runs the checks itself, then opens a draft pull request with `Closes #42` — or `Relates to #42`, naming what's left, when the work is partial — and the agent's decisions listed in the body. Steps nothing in the repository can do, like provisioning a service or checking a page by hand, are listed as follow-ups and don't make the work partial. At the end it asks whether each partial pull request fully resolves its issue anyway, and switches it to `Closes #42`, or your tracker's own closing syntax, if you say yes. If your tracker has nothing a pull request can write to close an issue, it tells you which issues to close by hand once their pull requests merge.
 
-Next, a separate agent runs `review-prs` on the draft and leaves its findings as comments. The build lead answers them with `answer-pr-reviews`: it fixes what holds, pushes back on what doesn't, pushes the fixes, and replies in each thread. The dispatcher re-runs the checks with `verification-before-completion` at medium and high effort, waits for the pull request's CI on the pushed head — sending a failing check's log back to the build lead, up to the effort's number of attempts — and marks the pull request ready. A pull request stays a draft when the checks fail, locally or in CI, or a finding couldn't be fixed. It never merges.
+Next, a separate agent runs `review-prs` on the draft and leaves its findings as comments. The build lead answers them with `answer-pr-reviews`: it fixes what holds, pushes back on what doesn't, pushes the fixes, and replies in each thread. The dispatcher waits for the pull request's CI on the pushed head — sending a failing check's log back to the build lead, up to the effort's number of attempts — and marks the pull request ready. When CI didn't run, it runs the checks itself. A pull request stays a draft when the checks fail, locally or in CI, or a finding couldn't be fixed. It never merges.
 
 ### `review-prs`
 
-Reviews one pull request, a list, or all open ones, and leaves the findings as inline comments — with a GitHub suggested change wherever the fix is concrete, so the author applies it with one click. Each pull request gets two passes: does it do what its linked intent issue asks, and is the code right? `implement-issues` skips the second below high effort, since its build already ended with a whole-branch code review. Findings are checked against the code before they're posted, and the review is always a comment — approval stays with you.
+Reviews one pull request, a list, or all open ones, and leaves the findings as inline comments — with a GitHub suggested change wherever the fix is concrete, so the author applies it with one click. It's a thin layer over Superpowers' `requesting-code-review`: the reviewer gets the linked issue as its requirements, so one pass covers both whether the change does what was asked and whether the code is right. Findings are checked against the code before they're posted, and the review is always a comment — approval stays with you.
 
 ### `answer-pr-reviews`
 
@@ -225,10 +228,11 @@ What to install depends on which skills you use. Every skill assumes `git`.
 | `setup-agent-md` | Nothing else |
 | `setup-issue-tracker` | Nothing else |
 | `setup-delivery` | Nothing else; the Codex CLI only to check a Codex reviewer |
-| `brainstorm-to-issue` | `gh` for a GitHub tracker, or your tracker's own tool |
+| `to-issues` | `gh` for a GitHub tracker, or your tracker's own tool |
+| `brainstorm-to-issue` | `to-issues`; it is only the old name |
 | `superpowers-issue-bridge` | Superpowers; `gh` for a GitHub tracker |
 | `fetch-issues` | `gh` for a GitHub tracker, or your tracker's own tool |
-| `implement-issues` | Superpowers, `gh`, an agent with subagents, and the `fetch-issues`, `superpowers-issue-bridge`, `review-prs`, and `answer-pr-reviews` skills installed alongside it; the Codex CLI, logged in and with `review-prs` installed for Codex, when the Review agent uses Codex |
+| `implement-issues` | Superpowers, `gh`, an agent with subagents, and the `fetch-issues`, `superpowers-issue-bridge`, `review-prs`, and `answer-pr-reviews` skills installed alongside it; the Codex CLI, logged in and with `review-prs` and Superpowers installed for Codex, when the Review agent uses Codex |
 | `review-prs` | Superpowers and `gh`; subagents optional — without them it reviews inline |
 | `answer-pr-reviews` | Superpowers and `gh` |
 | `anti-koshary` | Nothing required; optional audit tools make its dependency scan complete |
@@ -296,7 +300,7 @@ repository. Skill names stay the same in both.
 
 | Plugin | Skills |
 | --- | --- |
-| `superpowers-issues` | `setup-issue-tracker`, `setup-delivery`, `brainstorm-to-issue`, `superpowers-issue-bridge`, `fetch-issues`, `implement-issues`, `review-prs`, `answer-pr-reviews` |
+| `superpowers-issues` | `setup-issue-tracker`, `setup-delivery`, `to-issues` (and its old name, `brainstorm-to-issue`), `superpowers-issue-bridge`, `fetch-issues`, `implement-issues`, `review-prs`, `answer-pr-reviews` |
 | `repo-kit` | `setup-agent-md`, `anti-koshary`, `apply-insights` — each works on any repo with nothing else installed |
 
 ### Claude Code — plugins
@@ -325,7 +329,7 @@ want to work on and pass the checkout's absolute path:
 claude --plugin-dir /absolute/path/to/skills
 ```
 
-That loads all eleven skills for the session as one plugin named after the
+That loads all twelve skills for the session as one plugin named after the
 directory (`/skills:anti-koshary`). Run `/reload-plugins` after each edit. See
 the [Claude Code plugin guide](https://code.claude.com/docs/en/plugins).
 
@@ -418,7 +422,7 @@ And when reviews land on your own pull requests:
 
 ## Without Claude Code
 
-`brainstorm-to-issue` ships a plain-prompt version at the bottom of its file for agents with no skill discovery — paste the prompt, get a draft back, then create the issue yourself:
+`to-issues` ships a plain-prompt version at the bottom of its file for agents with no skill discovery — paste the prompt, get the drafts back, then create each issue yourself:
 
 ```bash
 gh issue create --repo <owner>/<repo> --title "<title>" --body-file draft.md --label intent
