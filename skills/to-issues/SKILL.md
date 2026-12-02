@@ -115,7 +115,8 @@ to" and "see also" links.
 
    (Create the label first with `gh label create <label>` if it doesn't
    exist yet — don't fail silently if the label is missing.) If one fails,
-   stop, and report which issues exist and which don't.
+   file no more, do Step 7 for the issues that exist, and report which ones
+   don't.
 7. Add the confirmed decision entries to `docs/decisions.md`, each linking
    the issue it came from. Leave the change uncommitted and say so.
 8. Report each issue's URL (or file path). An intent issue is the entry point
@@ -137,11 +138,18 @@ and why. This skill adds to the file when it exists and never creates it.
   drafts; if they don't give one, write "Not recorded".
 - When a decision replaces one already in the file, mark the old entry as
   replaced and keep it.
-- Check whether the repository is public — on GitHub,
-  `gh repo view --json visibility`. When it is, or when you can't tell, leave
-  out anything internal: costs, margins, revenue, customers, suppliers,
-  unreleased plans. Tell the user what you left out. Never write secrets or
-  account details in any repository.
+- Follow Public trackers and repositories, below.
+
+## Public trackers and repositories
+
+An issue is as public as its tracker, and the decision log as public as its
+repository. Before drafting, check both — on GitHub,
+`gh repo view <owner>/<repo> --json visibility`. When one is public, or you
+can't tell, leave anything internal out of what goes there: costs, margins,
+revenue, customers, suppliers, unreleased plans. State the requirement without
+its internal reason: "one email per signup", not the margin behind it. Show the
+user what you left out beside the drafts. Never write secrets or account
+details in either, public or private.
 
 ## What NOT to do
 
@@ -151,6 +159,7 @@ and why. This skill adds to the file when it exists and never creates it.
 - Don't record an option the conversation only considered as a Constraint —
   only what the user decided.
 - Don't create an issue without showing its draft first.
+- Don't put internal information in an issue on a public tracker.
 - Don't split one outcome into implementation tasks, or mention another issue
   that doesn't have to be built first.
 - Don't create `docs/decisions.md`, commit it, or add a decision the user
