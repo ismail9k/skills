@@ -71,7 +71,8 @@ grep -qF 'npx skills add ismail9k/skills@to-issues' "$ALIAS/SKILL.md" 2>/dev/nul
   && ok "the alias says how to install to-issues" || bad "the alias doesn't say how to install to-issues"
 [ "$(ls "$ALIAS" 2>/dev/null)" = "SKILL.md" ] && ok "the alias ships no assets" || bad "the alias ships more than SKILL.md"
 old=$(git grep -lF brainstorm-to-issue -- . ':!README.md' ':!AGENTS.md' ':!docs/superpowers' \
-  ':!.claude-plugin' ':!skills-lock.json' ':!scripts/check.sh' ":!$ALIAS")
+  ':!.claude-plugin' ':!skills-lock.json' ':!scripts/check.sh' ":!$ALIAS"
+  git grep -nF brainstorm-to-issue -- README.md AGENTS.md | grep -vF to-issues)
 if [ -n "$old" ]; then bad "the old name is still used in:"; printf '%s\n' "$old" | sed 's/^/          /'
 else ok "nothing else uses the old name"; fi
 
