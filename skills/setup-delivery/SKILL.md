@@ -50,9 +50,8 @@ setting per message.
    | Implementers | cheap | standard | strong |
    | Task reviewers | standard | standard | strong |
    | Review agent | standard | standard | strong |
-   | PR code reviewer | standard | strong | strong |
 
-   "Set each agent" asks the six in one question. A value is a tier, `session`,
+   "Set each agent" asks the five in one question. A value is a tier, `session`,
    an exact model name, `by-task` for Implementers, or — for Review agent
    only — `codex:` with a tier or a Codex model name. Then offer, as
    optional, a Seats row for any single seat the user wants to differ from
@@ -62,10 +61,11 @@ setting per message.
    uses `codex:` with a tier, ask the same for the `codex` column.
 5. **Codex.** When the Review agent uses `codex:`, check it now, so a broken
    setup shows here and not in the middle of a run: `codex --version`
-   succeeds; `codex login status` exits 0; `review-prs` is installed for
-   Codex — in the repository's `.agents/skills/`, in `~/.agents/skills/`, or
-   in `$CODEX_HOME/skills/` (default `~/.codex/skills/`); and each Codex
-   model answers, with exit 0:
+   succeeds; `codex login status` exits 0; `review-prs` and Superpowers'
+   `requesting-code-review` are both installed for Codex — in the repository's
+   `.agents/skills/`, in `~/.agents/skills/`, in `$CODEX_HOME/skills/`
+   (default `~/.codex/skills/`), or through an enabled plugin in
+   `codex plugin list`; and the Codex model answers, with exit 0:
 
    ```bash
    codex exec --ephemeral -s read-only -m "<model>" "Reply with the single word OK."
