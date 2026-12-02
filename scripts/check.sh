@@ -8,6 +8,7 @@
 #   3. no skill references another by path (each is installed alone)
 #   4. anti-koshary's grep patterns still match a file with a known hit
 #   5. implement-issues' agents, presets and Codex path agree across its files
+#   6. the old name brainstorm-to-issue survives only as an alias of to-issues
 #
 # (4) is the one that matters most: a broken regex looks exactly like a clean
 # repo, so the patterns are run against a fixture with planted hits, plus
@@ -62,6 +63,17 @@ for d in skills/*/; do
   if [ -n "$hits" ]; then bad "$b references another skill by path:"; printf '%s\n' "$hits" | sed 's/^/          /'
   else ok "$b"; fi
 done
+
+# -------------------------------------------- 6. the alias stays an alias
+head_ "brainstorm-to-issue is only an alias of to-issues"
+ALIAS=skills/brainstorm-to-issue
+grep -qF 'npx skills add ismail9k/skills@to-issues' "$ALIAS/SKILL.md" 2>/dev/null \
+  && ok "the alias says how to install to-issues" || bad "the alias doesn't say how to install to-issues"
+[ "$(ls "$ALIAS" 2>/dev/null)" = "SKILL.md" ] && ok "the alias ships no assets" || bad "the alias ships more than SKILL.md"
+old=$(git grep -lF brainstorm-to-issue -- . ':!README.md' ':!AGENTS.md' ':!docs/superpowers' \
+  ':!.claude-plugin' ':!skills-lock.json' ':!scripts/check.sh' ":!$ALIAS")
+if [ -n "$old" ]; then bad "the old name is still used in:"; printf '%s\n' "$old" | sed 's/^/          /'
+else ok "nothing else uses the old name"; fi
 
 # ------------------------------- 5. implement-issues settings stay consistent
 head_ "implement-issues settings stay consistent"

@@ -17,9 +17,9 @@ issue yet, it can end two ways, and the user picks:
 
 - **Build now** — brainstorming continues as usual: its design, then a plan,
   code, and a pull request. No issue is involved.
-- **Track first** — `brainstorm-to-issue` files an intent issue, and the
-  session ends there. The issue is built later, by the user or by an agent
-  working from it.
+- **Track first** — `to-issues` files an intent issue, or several when the
+  conversation covers separate outcomes, and the session ends there. Each
+  issue is built later, by the user or by an agent working from it.
 
 This bridge owns the moments around that choice: offering it, seeding
 brainstorming from an issue that already exists, tracing the spec and plan
@@ -63,9 +63,9 @@ presents its short design (bounded path) — ask, as its own question:
 
 - **Build now** — brainstorming continues unchanged. With no issue, Steps 3–5
   don't apply.
-- **Track first** — invoke `brainstorm-to-issue` on the conversation so far.
-  Every decision the user has explicitly made goes into the issue's
-  Constraints section. Once the issue exists, the session ends: no spec, no
+- **Track first** — invoke `to-issues` on the conversation so far. Every
+  decision the user has explicitly made goes into the Constraints section of
+  each issue it covers. Once the issues exist, the session ends: no spec, no
   `writing-plans`, no code. The user's choice replaces brainstorming's usual
   next step.
 

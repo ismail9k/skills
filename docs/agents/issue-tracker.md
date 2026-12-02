@@ -1,6 +1,6 @@
 # Issue tracker
 
-<!-- Read by: brainstorm-to-issue, superpowers-issue-bridge, fetch-issues, and any future spec/plan/triage skills -->
+<!-- Read by: to-issues, superpowers-issue-bridge, fetch-issues, and any future spec/plan/triage skills -->
 
 ## Backend
 GitHub
@@ -9,7 +9,7 @@ GitHub
 `ismail9k/skills`
 
 ## Labels
-- intent — applied to issues created by brainstorm-to-issue
+- intent — applied to issues created by to-issues
 
 ## Reading
 - Issue reference: `#<number>`

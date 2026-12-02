@@ -16,7 +16,7 @@ Superpowers brainstorming
         │
         ├── build now ───▶ spec ──▶ plan ──▶ code ──▶ PR
         │
-        └── track first ─▶ brainstorm-to-issue ──▶ intent issue #N
+        └── track first ─▶ to-issues ───────────▶ intent issue #N
                                                          │  later: "implement #N" yourself,
                                                          │  or implement-issues for a batch
                                                          ▼
@@ -66,9 +66,9 @@ marking a draft ready. It never creates instruction files or mutates a
 remote tracker during configuration, and re-running it with the same values is
 a no-op.
 
-### `brainstorm-to-issue`
+### `to-issues`
 
-The track-first ending of a brainstorm. It turns the conversation into an intent issue in your configured tracker, using a fixed five-section template:
+The track-first ending of a brainstorm. It turns the conversation into intent issues in your configured tracker — one per separate outcome, never one per implementation task — using a fixed five-section template:
 
 | Section | What goes in it |
 | --- | --- |
@@ -78,7 +78,9 @@ The track-first ending of a brainstorm. It turns the conversation into an intent
 | Constraints | Hard limits already stated — compliance, security, scope, deadlines — plus every decision you explicitly made. Whoever builds the issue treats this as binding. |
 | Open questions | Genuinely unresolved things, left unresolved |
 
-It captures **intent**, not a spec. Approaches that were only considered, edge cases, and undecided design are spec work, done when the issue is built. Sections with no real content get "None identified" rather than invented filler, and the draft is always shown for confirmation before anything is created. Once the issue exists, the session ends — no spec, no plan, no code.
+It captures **intent**, not a spec. Approaches that were only considered, edge cases, and undecided design are spec work, done when the issue is built. Sections with no real content get "None identified" rather than invented filler, and every draft is shown for one confirmation before anything is created. An issue names another only when that one must be built first, since `implement-issues` waits on any issue it mentions. If the repo has a `docs/decisions.md`, your decisions are added there too, linked to their issue. Once the issues exist, the session ends — no spec, no plan, no code.
+
+It was called `brainstorm-to-issue` until December 2026. That name still works as a small alias that hands over to `to-issues`, so install both if your instructions use the old one.
 
 ### `superpowers-issue-bridge`
 
@@ -225,7 +227,8 @@ What to install depends on which skills you use. Every skill assumes `git`.
 | `setup-agent-md` | Nothing else |
 | `setup-issue-tracker` | Nothing else |
 | `setup-delivery` | Nothing else; the Codex CLI only to check a Codex reviewer |
-| `brainstorm-to-issue` | `gh` for a GitHub tracker, or your tracker's own tool |
+| `to-issues` | `gh` for a GitHub tracker, or your tracker's own tool |
+| `brainstorm-to-issue` | `to-issues`; it is only the old name |
 | `superpowers-issue-bridge` | Superpowers; `gh` for a GitHub tracker |
 | `fetch-issues` | `gh` for a GitHub tracker, or your tracker's own tool |
 | `implement-issues` | Superpowers, `gh`, an agent with subagents, and the `fetch-issues`, `superpowers-issue-bridge`, `review-prs`, and `answer-pr-reviews` skills installed alongside it; the Codex CLI, logged in and with `review-prs` installed for Codex, when the Review agent uses Codex |
@@ -296,7 +299,7 @@ repository. Skill names stay the same in both.
 
 | Plugin | Skills |
 | --- | --- |
-| `superpowers-issues` | `setup-issue-tracker`, `setup-delivery`, `brainstorm-to-issue`, `superpowers-issue-bridge`, `fetch-issues`, `implement-issues`, `review-prs`, `answer-pr-reviews` |
+| `superpowers-issues` | `setup-issue-tracker`, `setup-delivery`, `to-issues` (and its old name, `brainstorm-to-issue`), `superpowers-issue-bridge`, `fetch-issues`, `implement-issues`, `review-prs`, `answer-pr-reviews` |
 | `repo-kit` | `setup-agent-md`, `anti-koshary`, `apply-insights` — each works on any repo with nothing else installed |
 
 ### Claude Code — plugins
@@ -325,7 +328,7 @@ want to work on and pass the checkout's absolute path:
 claude --plugin-dir /absolute/path/to/skills
 ```
 
-That loads all eleven skills for the session as one plugin named after the
+That loads all twelve skills for the session as one plugin named after the
 directory (`/skills:anti-koshary`). Run `/reload-plugins` after each edit. See
 the [Claude Code plugin guide](https://code.claude.com/docs/en/plugins).
 
@@ -418,7 +421,7 @@ And when reviews land on your own pull requests:
 
 ## Without Claude Code
 
-`brainstorm-to-issue` ships a plain-prompt version at the bottom of its file for agents with no skill discovery — paste the prompt, get a draft back, then create the issue yourself:
+`to-issues` ships a plain-prompt version at the bottom of its file for agents with no skill discovery — paste the prompt, get the drafts back, then create each issue yourself:
 
 ```bash
 gh issue create --repo <owner>/<repo> --title "<title>" --body-file draft.md --label intent

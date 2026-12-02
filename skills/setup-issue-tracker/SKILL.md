@@ -35,7 +35,7 @@ Ask where issues and intents should live:
 
 | Backend | Configuration to confirm |
 | --- | --- |
-| GitHub | Confirm the `owner/repo` inferred from the remote. If remotes disagree or none identifies GitHub, ask rather than guessing. Offer `intent` as the label, but confirm it; this backend requires a label because `brainstorm-to-issue` consumes one. |
+| GitHub | Confirm the `owner/repo` inferred from the remote. If remotes disagree or none identifies GitHub, ask rather than guessing. Offer `intent` as the label, but confirm it; this backend requires a label because `to-issues` consumes one. |
 | Local markdown | Confirm `.scratch/<feature>/` or another user-specified location. |
 | Other | Ask for the backend name, location, and enough freeform workflow notes for another agent to use it. |
 
@@ -62,7 +62,7 @@ Create `docs/agents/` if needed, preserving every file already there. Write
 ```markdown
 # Issue tracker
 
-<!-- Read by: brainstorm-to-issue, superpowers-issue-bridge, fetch-issues, and any future spec/plan/triage skills -->
+<!-- Read by: to-issues, superpowers-issue-bridge, fetch-issues, and any future spec/plan/triage skills -->
 
 ## Backend
 <GitHub, Local markdown, or the named backend>
@@ -88,7 +88,7 @@ Create `docs/agents/` if needed, preserving every file already there. Write
 ```
 
 For GitHub, record the intent label as `- <label> — applied to issues created
-by brainstorm-to-issue`. For an existing configuration, show the proposed
+by to-issues`. For an existing configuration, show the proposed
 differences and obtain confirmation before replacing real values. A
 configuration written before the Reading and Linking sections existed is
 missing values, not holding wrong ones: propose the two sections as an
