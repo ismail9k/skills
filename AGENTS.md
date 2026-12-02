@@ -92,12 +92,13 @@ This has already gone wrong once: a directory was renamed and the manifest kept 
 The workflow skills are deliberately sequential and each one's doc explicitly disclaims the next one's job. Preserve that separation when editing. `setup-agent-md` may run first when shared instruction files are wanted, but tracker configuration does not depend on it.
 
 1. **[setup-issue-tracker](skills/setup-issue-tracker/SKILL.md)** — records the tracker backend (GitHub / local markdown / freeform) in `docs/agents/issue-tracker.md`, plus its Reading and Linking conventions: how to list and read issues, and what a PR writes to close or reference one. Later skills read that file rather than guessing a repo or assuming GitHub syntax.
-2. **[to-issues](skills/to-issues/SKILL.md)** — the track-first ending of a brainstorm. Captures *intent*, as an intent issue using a fixed five-section body (Problem / Proposed outcome / Affected users and systems / Constraints / Open questions). Constraints carries the decisions the user already made — it is the section implementers, including agents that can't ask, treat as binding. Deliberately does **not** do spec work (approaches only considered, edge cases, undecided design).
+2. **[to-issues](skills/to-issues/SKILL.md)** — the track-first ending of a brainstorm. Captures *intent*, as one intent issue per separate outcome, each using a fixed five-section body (Problem / Proposed outcome / Affected users and systems / Constraints / Open questions). Constraints carries the decisions the user already made — it is the section implementers, including agents that can't ask, treat as binding. Deliberately does **not** do spec work (approaches only considered, edge cases, undecided design).
 3. **[superpowers-issue-bridge](skills/superpowers-issue-bridge/SKILL.md)** — offers build-now / track-first inside Superpowers' `brainstorming`, seeds `brainstorming` from an existing intent issue, carries `Intent-Issue:` into the spec and plan, and links the finished work back through the tracker's Linking convention.
 
-The two contracts that hold the pipeline together:
+The three contracts that hold the pipeline together:
 
 - `docs/agents/issue-tracker.md` in the *target* repo, including its Reading and Linking sections — the shared config any new skill in this family should read from and extend (as its own file under `docs/agents/`, never inline in `AGENTS.md`).
+- A mention of another queued issue in an issue's body means "build that one first": `implement-issues` reads it as a dependency, so `to-issues` writes one only for that reason.
 - The `Intent-Issue: <reference> — <url>` header line (`#<number>` on GitHub), written into the spec and carried unchanged into the plan, so artifacts trace back to the issue. Only Superpowers' architectural path writes those files; for spike and bounded work, the PR or merge link is the only trace.
 
 ## Editorial conventions for skill files

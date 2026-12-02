@@ -63,7 +63,8 @@ presents its short design (bounded path) — ask, as its own question:
 
 - **Build now** — brainstorming continues unchanged. With no issue, Steps 3–5
   don't apply.
-- **Track first** — invoke `to-issues` on the conversation so far. Every
+- **Track first** — invoke `to-issues` on the conversation so far. If it isn't
+  installed, give `npx skills add ismail9k/skills@to-issues` and stop. Every
   decision the user has explicitly made goes into the Constraints section of
   each issue it covers. Once the issues exist, the session ends: no spec, no
   `writing-plans`, no code. The user's choice replaces brainstorming's usual
