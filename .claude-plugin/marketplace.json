@@ -64,6 +64,7 @@
       ],
       "skills": [
         "./skills/setup-agent-md",
+        "./skills/write-docs",
         "./skills/anti-koshary",
         "./skills/apply-insights"
       ]
