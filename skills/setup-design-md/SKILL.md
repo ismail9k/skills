@@ -82,6 +82,10 @@ under `colors.light.*` and `colors.dark.*`.
 a UI, write the tokens from the reference. List every place the code
 differs. Those differences are work still to do, never edits.
 
+**Gaps:** list the values the code hard-codes that no token covers, such as
+a button's padding. The binding rule forbids them from now on, so they are
+work still to do too.
+
 ## Step 4 — Show it and ask once
 
 In one message, show:
@@ -141,8 +145,10 @@ Fill it in:
   place of `<library>`.
   Remove the markers either way.
 - With `DESIGN.md` files per app, name each path in place of `DESIGN.md`.
-- If a block starting `**Design — binding.**` already exists, replace that
-  block. Never add a second one, and never write the rule into both files.
+- If a paragraph starting `**Design — binding.**` already exists, that
+  paragraph is the block: leave it alone when it already says the same thing,
+  otherwise replace that paragraph alone, under its existing heading. Never
+  add a second one, and never write the rule into both files.
 
 ## Step 7 — Check and report
 
