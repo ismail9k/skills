@@ -27,12 +27,14 @@ worse than none, because agents treat it as binding.
 2. Any existing `DESIGN.md` files, root and per app.
 3. `AGENTS.md` and `CLAUDE.md` at the root, and whether either already holds
    a block starting `**Design — binding.**`.
-4. The dependencies, to find a design library (for example shadcn/ui, MUI,
-   Chakra, Radix, Ant Design).
+4. The dependencies and config files, to find a design library (for example
+   MUI, Chakra, Radix, Ant Design; shadcn/ui shows up as a `components.json`,
+   not a dependency).
 5. The token sources: the Tailwind config or `@theme` block, CSS custom
    properties, theme files, and the design library's theme.
 6. Whether `npx @google/design.md spec` runs. It needs Node.js and network
-   access. It's optional.
+   access. It's optional. When it runs, read its whole output: the Components
+   and Do's and Don'ts rules come late.
 
 ## Step 2 — Pick the source, and say which
 
@@ -62,9 +64,19 @@ each app's folder.
 - **Interview:** ask for each token group in turn. Accept "none" for any of
   them.
 
-Name tokens by role (`primary`, `surface`, `on-surface`, `body-md`), not by
-value. Write light and dark themes as grouped tokens in one file:
-`colors.light.*` and `colors.dark.*`.
+Take only values the source states. A framework's defaults (Tailwind's
+default line heights, a fallback font) aren't in the source, so leave them
+out. Component tokens may point at tokens the code applies (a button's
+`bg-primary` becomes `{colors.primary}`), but don't convert utility classes
+into values.
+
+Keep the names the source uses (`primary-foreground`, `text-2xl`). Rename one
+to a role (`body-md`, `on-primary`) only when the source or the user gives
+that role.
+
+Themes go in one file. Tokens that are the same in every theme, `primary`
+included, stay at the top of `colors`. Only the ones a theme overrides go
+under `colors.light.*` and `colors.dark.*`.
 
 **Reference vs code:** when the user passed a reference and the repo also has
 a UI, write the tokens from the reference. List every place the code
@@ -84,8 +96,12 @@ In one message, show:
 5. on a project with no design library, whether one has been chosen.
 
 Never suggest a library, a palette, a font or a rule of your own. A section
-the user leaves empty is omitted. If you can't ask, write only the tokens the
-source gives exactly, omit every prose section, and report what's missing.
+the user leaves empty is omitted.
+
+If you can't ask, write only the tokens the source states, and omit every
+prose section except the design library's lines from Step 5, which are a
+fact found in Step 1, not taste. Put this step's whole message into the
+final report instead, so the user can answer it later.
 
 ## Step 5 — Write `DESIGN.md`
 
@@ -95,12 +111,15 @@ source gives exactly, omit every prose section, and report what's missing.
   follow the CLI. Keep the template's extra ones (Motion, Voice) only when
   the user gave content for them, in the template's order.
 - **A new file:** start from `assets/DESIGN.md` and replace every
-  placeholder. Drop the template's comments.
+  placeholder. Drop the template's comments. The `name:` is the user's name
+  for the design system. Without one, use the repository's name and say so
+  in the report.
 - **An existing file:** update it in place. Change only the tokens and
   sections the user confirmed, and keep everything else as written.
 - **Omit, don't pad:** a section with no content is left out. A token group
-  with no values is listed under `omitted`, with the user's reason if they
-  gave one.
+  the format in use lists but that has no values goes under `omitted`, with
+  the user's reason if they gave one. A group the format doesn't list is
+  simply absent.
 - **A design library:** name it in Components, point at its components with
   `@<path>` references (for example `@src/components/ui/button.tsx`), and add
   "Don't hand-roll a component `<library>` provides; use it" to Do's and
@@ -108,8 +127,8 @@ source gives exactly, omit every prose section, and report what's missing.
 
 ## Step 6 — Bind agents to it
 
-Always do this, without asking. Write the block from `assets/design-rule.md`
-into exactly one file:
+Always do this, without asking. Append the block from
+`assets/design-rule.md` to the end of exactly one file:
 
 1. `AGENTS.md`, if it exists. A `CLAUDE.md` that imports it is covered.
 2. Else `CLAUDE.md`, if it exists.
@@ -118,7 +137,8 @@ into exactly one file:
 Fill it in:
 
 - Keep the text between `<!-- if library -->` and `<!-- end library -->`
-  only when a design library is used, with its name in place of `<library>`.
+  only when a design library is used, with its name as people write it in
+  place of `<library>`.
   Remove the markers either way.
 - With `DESIGN.md` files per app, name each path in place of `DESIGN.md`.
 - If a block starting `**Design — binding.**` already exists, replace that
@@ -127,15 +147,16 @@ Fill it in:
 ## Step 7 — Check and report
 
 - When the CLI runs: `npx @google/design.md lint <path>` on each file
-  written. Fix every error. Report the warnings, which include a warning
-  about `motion` from CLI versions older than the spec.
+  written. Fix every error. Report the warnings. Some are expected and are
+  never cleared by inventing tokens: `motion` from CLI versions older than
+  the spec, and orphaned tokens that no component references yet.
 - Without the CLI, say the lint was skipped and why.
 - Confirm that every `{token.reference}` points at a token that exists, and
   that every `@` path exists.
 
 Leave the changes uncommitted unless asked. Report the source used, each
-file written, the rule's location, any mismatches left as work to do, and
-what wasn't verified.
+file written, the rule's location, any mismatches left as work to do, any
+name or value you had to choose without the user, and what wasn't verified.
 
 ## What NOT to do
 
