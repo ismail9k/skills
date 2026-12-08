@@ -9,7 +9,8 @@
 #   4. anti-koshary's grep patterns still match a file with a known hit
 #   5. implement-issues' agents, presets and Codex path agree across its files
 #   6. the old name brainstorm-to-issue survives only as an alias of to-issues
-#   7. setup-design-md's template keeps the DESIGN.md spec's sections in order
+#   7. write-docs' templates keep their sections, and it names no other skill
+#   8. setup-design-md's template keeps the DESIGN.md spec's sections in order
 #
 # (4) is the one that matters most: a broken regex looks exactly like a clean
 # repo, so the patterns are run against a fixture with planted hits, plus
@@ -63,6 +64,28 @@ for d in skills/*/; do
   hits=$(grep -rn "skills/" "$d" 2>/dev/null | grep -v "skills/$b" | grep -v '^Binary')
   if [ -n "$hits" ]; then bad "$b references another skill by path:"; printf '%s\n' "$hits" | sed 's/^/          /'
   else ok "$b"; fi
+done
+
+# ------------------------------------------------ 7. write-docs
+head_ "write-docs templates and independence"
+WD=skills/write-docs
+sections() { sed -n 's/^## //p' "$1" 2>/dev/null | tr '\n' '|'; }
+expect() { # file, expected sections
+  got=$(sections "$1")
+  if [ "$got" = "$2" ]; then ok "$1 sections"; else bad "$1 sections are '$got'"; fi
+}
+expect "$WD/assets/README.md" "What it is|Who it's for|How to run it|Docs|"
+expect "$WD/assets/architecture.md" "Overview|Main parts|How data moves|Outside services|"
+f="$WD/assets/decisions.md"
+n=$(grep -c '^## ' "$f" 2>/dev/null); bads=0
+for field in Why Source "Replaced by"; do [ "$(grep -c "^- \*\*$field:\*\* ." "$f" 2>/dev/null)" = "$n" ] || bads=1; done
+if [ "${n:-0}" -gt 0 ] && [ "$bads" -eq 0 ]; then ok "$f: every entry has why, source and replaced by"
+else bad "$f: an entry is missing why, source or replaced by"; fi
+grep -q '^| Term | Meaning here | Where it lives |$' "$WD/assets/glossary.md" 2>/dev/null \
+  && ok "$WD/assets/glossary.md has the term table" || bad "$WD/assets/glossary.md has no term table"
+for s in $ONDISK; do
+  [ "$s" = write-docs ] && continue
+  grep -rqF -- "$s" "$WD" 2>/dev/null && bad "write-docs names another skill: $s"
 done
 
 # -------------------------------------------- 6. the alias stays an alias
@@ -208,7 +231,7 @@ neg "plain template literals not shell"  "shell_exec" "clean.js:1"
 neg "non-literal assignment not a secret" "passwd"    "clean.js:3"
 neg "parameterized query not injection"  "SELECT"     "clean.js:4"
 
-# ------------------------- 7. setup-design-md assets stay in step with the spec
+# ------------------------- 8. setup-design-md assets stay in step with the spec
 head_ "setup-design-md assets stay in step with the spec"
 SDM=skills/setup-design-md/assets
 heads=$(sed -n 's/^## //p' "$SDM/DESIGN.md" 2>/dev/null | tr '\n' '|')

@@ -1,6 +1,6 @@
 # Superpowers Issues
 
-Three workflow skills sit on top of Superpowers' brainstorming. Every brainstorm ends one of two ways: build it now, or track it first as an intent issue. A tracked issue carries its intent through spec, plan, and pull request without being re-derived at each step, and the finished work links back to close it — in GitHub, Jira, or whichever tracker you configured. A separate setup skill establishes shared agent instructions, [`fetch-issues`](#fetch-issues) lists what's open, [`implement-issues`](#implement-issues) has agents build a batch of issues into reviewed pull requests, [`review-prs`](#review-prs) reviews pull requests with suggested changes, [`answer-pr-reviews`](#answer-pr-reviews) answers those reviews, [`setup-design-md`](#setup-design-md) gives a repo a DESIGN.md that binds agents to its design system, [`anti-koshary`](#anti-koshary) audits the codebase you end up with, and [`apply-insights`](#apply-insights) applies your Claude Code Insights report: rules in your global CLAUDE.md, plus the skills, hooks and headless scripts it suggests. They ship as [two plugins](#install): `superpowers-issues` for everything built around an issue, and `repo-kit` for `setup-agent-md`, `setup-design-md`, `anti-koshary` and `apply-insights`, which work on any repo.
+Three workflow skills sit on top of Superpowers' brainstorming. Every brainstorm ends one of two ways: build it now, or track it first as an intent issue. A tracked issue carries its intent through spec, plan, and pull request without being re-derived at each step, and the finished work links back to close it — in GitHub, Jira, or whichever tracker you configured. A separate setup skill establishes shared agent instructions, [`fetch-issues`](#fetch-issues) lists what's open, [`implement-issues`](#implement-issues) has agents build a batch of issues into reviewed pull requests, [`review-prs`](#review-prs) reviews pull requests with suggested changes, [`answer-pr-reviews`](#answer-pr-reviews) answers those reviews, [`anti-koshary`](#anti-koshary) audits the codebase you end up with, [`write-docs`](#write-docs) writes its docs and keeps them true, [`setup-design-md`](#setup-design-md) gives a repo a DESIGN.md that binds agents to its design system, and [`apply-insights`](#apply-insights) applies your Claude Code Insights report: rules in your global CLAUDE.md, plus the skills, hooks and headless scripts it suggests. They ship as [two plugins](#install): `superpowers-issues` for everything built around an issue, and `repo-kit` for `setup-agent-md`, `setup-design-md`, `write-docs`, `anti-koshary` and `apply-insights`, which work on any repo.
 
 The problem this solves: brainstorming happens in chat, gets summarized into an issue, and then the implementation planning starts from a blank page — re-asking questions the issue already answered, and producing artifacts with no link back to where the idea came from. These skills make one issue the reference point every later artifact traces back to.
 
@@ -177,6 +177,10 @@ Also independent of the pipeline. Run `/insights` in Claude Code, then this skil
 
 It ends with the diffs, plus what was installed, skipped and dropped.
 
+## `write-docs`
+
+Also independent of the pipeline. It gives any repository the same four docs — `README.md`, `docs/architecture.md`, `docs/glossary.md` and `docs/decisions.md` — with fixed sections, and checks the ones that exist against the code. Facts come from the code; reasons for decisions come from specs, issues, pull requests and commits, or from you — it never makes one up. It shows every new file, correction and decision in one message and writes only what you confirm. In a public repository it leaves out internal details and tells you what it left out.
+
 ## `setup-design-md`
 
 Also independent of the pipeline. It writes a [`DESIGN.md`](https://github.com/google-labs-code/design.md), the file that describes a design system to coding agents: YAML tokens for exact values and prose for why they exist. It takes its tokens from an image or URL you pass, from the existing UI's code, or from an interview on a new project. The prose comes only from you; sections you leave empty are omitted.
@@ -243,6 +247,7 @@ What to install depends on which skills you use. Every skill assumes `git`.
 | `answer-pr-reviews` | Superpowers and `gh` |
 | `anti-koshary` | Nothing required; optional audit tools make its dependency scan complete |
 | `apply-insights` | Claude Code and a recent `/insights` report; `jq` for most suggested hooks |
+| `write-docs` | Nothing else; `gh` helps on GitHub |
 | `setup-design-md` | Nothing required; Node.js for the official `@google/design.md` spec and lint |
 
 ### Node.js — for the Skills CLI
@@ -308,7 +313,7 @@ repository. Skill names stay the same in both.
 | Plugin | Skills |
 | --- | --- |
 | `superpowers-issues` | `setup-issue-tracker`, `setup-delivery`, `to-issues` (and its old name, `brainstorm-to-issue`), `superpowers-issue-bridge`, `fetch-issues`, `implement-issues`, `review-prs`, `answer-pr-reviews` |
-| `repo-kit` | `setup-agent-md`, `setup-design-md`, `anti-koshary`, `apply-insights` — each works on any repo with nothing else installed |
+| `repo-kit` | `setup-agent-md`, `setup-design-md`, `write-docs`, `anti-koshary`, `apply-insights` — each works on any repo with nothing else installed |
 
 ### Claude Code — plugins
 
@@ -336,7 +341,7 @@ want to work on and pass the checkout's absolute path:
 claude --plugin-dir /absolute/path/to/skills
 ```
 
-That loads all twelve skills for the session as one plugin named after the
+That loads all thirteen skills for the session as one plugin named after the
 directory (`/skills:anti-koshary`). Run `/reload-plugins` after each edit. See
 the [Claude Code plugin guide](https://code.claude.com/docs/en/plugins).
 
