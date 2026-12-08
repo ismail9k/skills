@@ -32,7 +32,7 @@ worse than none, because agents treat it as binding.
    not a dependency).
 5. The token sources: the Tailwind config or `@theme` block, CSS custom
    properties, theme files, and the design library's theme.
-6. Whether `npx @google/design.md spec` runs. It needs Node.js and network
+6. Whether `npx -y @google/design.md spec` runs. It needs Node.js and network
    access. It's optional. When it runs, read its whole output: the Components
    and Do's and Don'ts rules come late.
 
@@ -109,7 +109,7 @@ final report instead, so the user can answer it later.
 
 ## Step 5 — Write `DESIGN.md`
 
-- **The format:** when `npx @google/design.md spec` runs, follow its output.
+- **The format:** when `npx -y @google/design.md spec` runs, follow its output.
   Otherwise follow `assets/DESIGN.md`, which mirrors spec version `alpha`.
   When the CLI's spec lists fewer sections or token groups than the template,
   follow the CLI. Keep the template's extra ones (Motion, Voice) only when
@@ -148,11 +148,16 @@ Fill it in:
 - If a paragraph starting `**Design — binding.**` already exists, that
   paragraph is the block: leave it alone when it already says the same thing,
   otherwise replace that paragraph alone, under its existing heading. Never
-  add a second one, and never write the rule into both files.
+  add a second one, and never write the rule into both files. A block
+  already in either file is the block: update it where it is.
+- Claude Code reads `CLAUDE.md`, not `AGENTS.md`. When the rule is in
+  `AGENTS.md` and `CLAUDE.md` is missing or doesn't import it (`@AGENTS.md`),
+  say in the report that Claude Code won't see the rule, and suggest the
+  `setup-agent-md` skill to add the import.
 
 ## Step 7 — Check and report
 
-- When the CLI runs: `npx @google/design.md lint <path>` on each file
+- When the CLI runs: `npx -y @google/design.md lint <path>` on each file
   written. Fix every error. Report the warnings. Some are expected and are
   never cleared by inventing tokens: `motion` from CLI versions older than
   the spec, and orphaned tokens that no component references yet.
@@ -161,7 +166,8 @@ Fill it in:
   that every `@` path exists.
 
 Leave the changes uncommitted unless asked. Report the source used, each
-file written, the rule's location, any mismatches left as work to do, any
+file written, the rule's location, any mismatches and gaps left as work to
+do, any
 name or value you had to choose without the user, and what wasn't verified.
 
 ## What NOT to do
