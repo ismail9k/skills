@@ -9,6 +9,7 @@
 #   4. anti-koshary's grep patterns still match a file with a known hit
 #   5. implement-issues' agents, presets and Codex path agree across its files
 #   6. the old name brainstorm-to-issue survives only as an alias of to-issues
+#   7. setup-design-md's template keeps the DESIGN.md spec's sections in order
 #
 # (4) is the one that matters most: a broken regex looks exactly like a clean
 # repo, so the patterns are run against a fixture with planted hits, plus
@@ -206,6 +207,15 @@ neg "placeholder env files not reported" "ls-files"   ".env.example"
 neg "plain template literals not shell"  "shell_exec" "clean.js:1"
 neg "non-literal assignment not a secret" "passwd"    "clean.js:3"
 neg "parameterized query not injection"  "SELECT"     "clean.js:4"
+
+# ------------------------- 7. setup-design-md assets stay in step with the spec
+head_ "setup-design-md assets stay in step with the spec"
+SDM=skills/setup-design-md/assets
+heads=$(sed -n 's/^## //p' "$SDM/DESIGN.md" 2>/dev/null | tr '\n' '|')
+if [ "$heads" = "Overview|Colors|Typography|Layout|Elevation & Depth|Shapes|Motion & Micro-interaction|Voice & Content Strategy|Components|Do's and Don'ts|" ]
+then ok "DESIGN.md template sections in spec order"; else bad "DESIGN.md template sections are '$heads'"; fi
+grep -qx 'version: alpha' "$SDM/DESIGN.md" 2>/dev/null && ok "template pins spec version alpha" || bad "template has no 'version: alpha'"
+grep -qF '**Design — binding.**' "$SDM/design-rule.md" 2>/dev/null && ok "design-rule.md carries the binding marker" || bad "design-rule.md lacks '**Design — binding.**'"
 
 printf '\n'
 if [ "$FAIL" -eq 0 ]; then echo "all checks passed"; else echo "CHECKS FAILED"; fi
