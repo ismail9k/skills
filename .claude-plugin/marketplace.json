@@ -47,7 +47,7 @@
       "source": "./",
       "strict": false,
       "version": "0.1.0",
-      "description": "Standalone skills for any repository: one AGENTS.md shared by every coding agent, a two-pass audit of codebase structure, security, and dependencies, and Claude Code Insights applied as global CLAUDE.md rules plus approved skills, hooks and headless scripts.",
+      "description": "Standalone skills for any repository: one AGENTS.md shared by every coding agent, a DESIGN.md that binds agents to the design system, a two-pass audit of codebase structure, security, and dependencies, and Claude Code Insights applied as global CLAUDE.md rules plus approved skills, hooks and headless scripts.",
       "author": {
         "name": "Ismail (9K)",
         "url": "https://github.com/ismail9k"
@@ -58,12 +58,15 @@
       "keywords": [
         "agents-md",
         "claude-md",
+        "design-md",
+        "design-system",
         "audit",
         "security",
         "refactoring"
       ],
       "skills": [
         "./skills/setup-agent-md",
+        "./skills/setup-design-md",
         "./skills/write-docs",
         "./skills/anti-koshary",
         "./skills/apply-insights"
