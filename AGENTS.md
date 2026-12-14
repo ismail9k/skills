@@ -59,25 +59,7 @@ There is no build or lint step — the deliverables are Markdown. `bash scripts/
 
 ## Layout convention
 
-One directory per skill under `skills/`, each holding a `SKILL.md` and whatever assets it ships:
-
-```
-skills/
-├── setup-agent-md/           SKILL.md + assets/
-├── setup-design-md/          SKILL.md + assets/
-├── write-docs/               SKILL.md + assets/
-├── setup-issue-tracker/      SKILL.md + assets/
-├── to-issues/                SKILL.md + assets/
-├── brainstorm-to-issue/      SKILL.md (alias of to-issues)
-├── superpowers-issue-bridge/ SKILL.md
-├── fetch-issues/             SKILL.md
-├── setup-delivery/           SKILL.md + assets/
-├── implement-issues/         SKILL.md + assets/
-├── review-prs/               SKILL.md
-├── answer-pr-reviews/        SKILL.md
-├── anti-koshary/             SKILL.md + references/ + scripts/
-└── apply-insights/           SKILL.md
-```
+One directory per skill under `skills/`, each holding a `SKILL.md` and whatever assets it ships.
 
 Three things must agree on a skill's name: the **directory**, the skill's **frontmatter `name:`**, and its entry in exactly one plugin's `skills` array in **`.claude-plugin/marketplace.json`**. That name is how the skill is invoked and how `npx skills add ismail9k/skills@<name>` selects it, so adding or renaming one means editing all three plus every doc that cites it — README, this file, and any skill that recommends it by name.
 
