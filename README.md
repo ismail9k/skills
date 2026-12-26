@@ -1,8 +1,14 @@
 # Superpowers Issues
 
+## What it is
+
 Three workflow skills sit on top of Superpowers' brainstorming. Every brainstorm ends one of two ways: build it now, or track it first as an intent issue. A tracked issue carries its intent through spec, plan, and pull request without being re-derived at each step, and the finished work links back to close it — in GitHub, Jira, or whichever tracker you configured. A separate setup skill establishes shared agent instructions, [`fetch-issues`](#fetch-issues) lists what's open, [`implement-issues`](#implement-issues) has agents build a batch of issues into reviewed pull requests, [`review-prs`](#review-prs) reviews pull requests with suggested changes, [`answer-pr-reviews`](#answer-pr-reviews) answers those reviews, [`anti-koshary`](#anti-koshary) audits the codebase you end up with, [`write-docs`](#write-docs) writes its docs and keeps them true, [`setup-design-md`](#setup-design-md) gives a repo a DESIGN.md that binds agents to its design system, and [`apply-insights`](#apply-insights) applies your Claude Code Insights report: rules in your global CLAUDE.md, plus the skills, hooks and headless scripts it suggests. They ship as [two plugins](#install): `superpowers-issues` for everything built around an issue, and `repo-kit` for `setup-agent-md`, `setup-design-md`, `write-docs`, `anti-koshary` and `apply-insights`, which work on any repo.
 
 The problem this solves: brainstorming happens in chat, gets summarized into an issue, and then the implementation planning starts from a blank page — re-asking questions the issue already answered, and producing artifacts with no link back to where the idea came from. These skills make one issue the reference point every later artifact traces back to.
+
+## How to run it
+
+The skills run inside your coding agent. [Install](#install) them, then see [Usage](#usage). To check a change to this repository, run `bash scripts/check.sh`.
 
 ## The pipeline
 
@@ -160,8 +166,9 @@ It depends on nothing else — no config file, no issue tracker, no companion sk
 it alone and run it on any repo, cold.
 
 It ships a `dep_audit.sh` that detects the package manager from the lockfile and runs both
-the outdated report and the vulnerability scan across npm/pnpm/yarn/bun, pip/poetry/uv,
-cargo, go, bundler, composer and maven. Two reference files carry the parts models get
+the outdated report and the vulnerability scan across npm/pnpm/yarn/bun, pip/poetry/uv/pipenv,
+cargo, go, bundler and composer. For Maven it runs only the outdated report, and for Gradle
+neither; it prints the command to run instead. Two reference files carry the parts models get
 wrong: how to tell duplication that will drift from duplication that is coincidence, and
 which secret-scan hits are false positives.
 
@@ -341,7 +348,7 @@ want to work on and pass the checkout's absolute path:
 claude --plugin-dir /absolute/path/to/skills
 ```
 
-That loads all thirteen skills for the session as one plugin named after the
+That loads all fourteen skills for the session as one plugin named after the
 directory (`/skills:anti-koshary`). Run `/reload-plugins` after each edit. See
 the [Claude Code plugin guide](https://code.claude.com/docs/en/plugins).
 
@@ -431,6 +438,13 @@ Or have agents build several tracked issues at once, then review what they opene
 And when reviews land on your own pull requests:
 
 > Answer the reviews on my PRs
+
+## Docs
+
+- [Architecture](docs/architecture.md): how the skills fit together and share state
+- [Glossary](docs/glossary.md): the words this project uses
+- [Decisions](docs/decisions.md): what was decided, and why
+- [How implement-issues builds one issue](docs/implement-issues-flow.md): every agent, model seat and check, step by step
 
 ## Without Claude Code
 

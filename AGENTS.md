@@ -8,9 +8,16 @@ Claude Code reaches it through the `@AGENTS.md` import in `CLAUDE.md`. Repositor
 Skill-managed settings live under `docs/agents/` as small, focused files rather than inline here, so each can be read by only the skill that needs it:
 
 - `docs/agents/issue-tracker.md` — where issues and intents live for this repo, how to read them, and how finished work links back to them (written by the `setup-issue-tracker` skill)
-- `docs/agents/delivery.md` — `implement-issues`' effort, plan approval and models per agent (written by the optional `setup-delivery` skill, or by `implement-issues` when it saves a run's answers)
+- `docs/agents/delivery.md` — `implement-issues`' effort, plan approval and models per agent (written by the optional `setup-delivery` skill, or by `implement-issues` when it saves a run's answers). Not created in this repository yet.
 
 As more skills are adopted, each may add its own file here (e.g. triage labels, domain-doc layout). List them as they're added so this stays a table of contents, not a place where config itself accumulates.
+
+## Docs
+
+- `docs/architecture.md` — the parts, and how skills share state
+- `docs/glossary.md` — what each word means here
+- `docs/decisions.md` — what was decided, and why
+- `docs/implement-issues-flow.md` — one issue traced through `implement-issues`
 
 ## Workflow
 
