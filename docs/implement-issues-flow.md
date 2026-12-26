@@ -215,8 +215,9 @@ user adds it.
      seat's resolved model. A model the platform's dispatch doesn't accept
      stops the run.
    - Asks only for what the file doesn't settle — effort when the run had no
-     argument, plan approval, the implementer's model — then offers to save
-     the answers to `docs/agents/delivery.md`, diff first.
+     argument, plan approval, and the models: a preset first when there is no
+     file, or the implementer's model when the file leaves it out — then offers
+     to save the answers to `docs/agents/delivery.md`, diff first.
    - Asks sequential or parallel, and how many at once.
 3. **Plan** — planner, one per issue.
    - Creates `feat/<ref>-<slug>` or `fix/<ref>-<slug>` and its worktree, and
@@ -385,7 +386,8 @@ record the model each seat actually ran on.
 ## What each seat loads
 
 This counts skill and prompt text only, measured from the installed files on
-17 October 2026, and on 2 December 2026 for the review agent. Code, diffs, issue bodies and test output come on top of it.
+17 October 2026, and on 2 December 2026 for the review agent.
+This repo's own skills and briefs were measured again on 26 December 2026. Code, diffs, issue bodies and test output come on top of it.
 Tokens are estimated at four characters per token.
 
 ```mermaid
@@ -393,15 +395,15 @@ xychart-beta horizontal
     title "Instruction text loaded per seat (KB)"
     x-axis ["Build lead, med/high", "Build lead, low", "Dispatcher", "Planner", "Planner, revision", "Review agent", "Task reviewer", "Final reviewer", "PR reviewer", "Implementer", "Re-reviewer", "Spec check"]
     y-axis "KB" 0 --> 60
-    bar [49.1, 46.5, 33.2, 30.8, 16.0, 9.1, 9.0, 6.4, 6.4, 6.3, 4.8, 0.9]
+    bar [49.8, 47.2, 40.3, 30.9, 16.0, 9.1, 9.0, 6.4, 6.4, 6.3, 4.8, 0.9]
 ```
 
 | Seat | Runs | KB | ≈ tokens | Made of |
 | --- | --- | ---: | ---: | --- |
-| Build lead, medium or high | 1, held through review and CI | 49.1 | 12k | SDD 32.6, answer-pr-reviews 7.1, receiving-code-review 6.2, build brief 3.2 |
-| Build lead, low | 1, held through review and CI | 46.5 | 12k | executing-plans 20.4, test-driven-development 9.6, answer-pr-reviews 7.1, receiving-code-review 6.2, build brief 3.2 |
-| Dispatcher | 1 per run | 33.2 | 8k | implement-issues 17.5, finishing-a-development-branch 7.8, fetch-issues 4.3, verification-before-completion 3.6 |
-| Planner | 1 per issue | 30.8 | 8k | writing-plans 10.3, brainstorming 10.1, bridge 7.7, planner brief 2.7 |
+| Build lead, medium or high | 1, held through review and CI | 49.8 | 12k | SDD 32.6, answer-pr-reviews 7.1, receiving-code-review 6.2, build brief 3.9 |
+| Build lead, low | 1, held through review and CI | 47.2 | 12k | executing-plans 20.4, test-driven-development 9.6, answer-pr-reviews 7.1, receiving-code-review 6.2, build brief 3.9 |
+| Dispatcher | 1 per run | 40.3 | 10k | implement-issues 24.5, finishing-a-development-branch 7.8, fetch-issues 4.4, verification-before-completion 3.6 |
+| Planner | 1 per issue | 30.9 | 8k | writing-plans 10.3, brainstorming 10.1, bridge 7.8, planner brief 2.7 |
 | Planner, revision | 1 per round | 16.0 | 4k | answer-pr-reviews 7.1, receiving-code-review 6.2, planner brief 2.7 |
 | Review agent | 1 | 9.1 | 2k | review-prs 6.1, requesting-code-review 3.0 |
 | Task reviewer | N | 9.0 | 2k | task-reviewer prompt |
@@ -411,7 +413,7 @@ xychart-beta horizontal
 | Re-reviewer | 1 per fix round | 4.8 | 1k | re-review prompt |
 | Spec check | 0–1 | 0.9 | <1k | builder-check prompt |
 
-The dispatcher also fills the briefs and PR bodies in `assets/` (7.2 KB in
+The dispatcher also fills the briefs and PR bodies in `assets/` (8.4 KB in
 all) and reads the target repo's `docs/agents/delivery.md`.
 
 Splitting the old issue agent in two keeps any one context smaller: the
